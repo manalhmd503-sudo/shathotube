@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0e4f4a">
+<title>شذوتيوب</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0e4f4a;--ink:#15302d;--peach:#ff9d6c;--cream:#fbf6ee;--card:#fff;--mist:#e3efe9;--soft:#667d78}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Readex Pro',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;min-height:100vh}
+h1,h2,.brand{font-family:'Baloo Bhaijaan 2','Readex Pro',system-ui,sans-serif;line-height:1.3}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:.55rem 1.2rem;background:var(--deep);color:#fff;font-weight:500}
+button.ghost{background:var(--mist);color:var(--deep)}
+button.peach{background:var(--peach);color:var(--ink)}
+input,textarea{width:100%;border:2px solid var(--mist);border-radius:18px;padding:.65rem 1rem;background:#fff}
+:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+.brand{display:flex;align-items:center;gap:.5rem;font-size:1.6rem;font-weight:800;color:var(--deep)}
+.brand svg{width:42px;height:42px;flex:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem clamp(1rem,4vw,3rem)}
+nav{display:flex;gap:.4rem;flex-wrap:wrap}
+nav button{background:transparent;color:var(--soft)}
+nav button.on{background:var(--deep);color:#fff}
+main{padding:0 clamp(1rem,4vw,3rem) 2rem;max-width:1280px;margin:auto}
+.hero{background:var(--deep);color:#fff;border-radius:32px 32px 32px 8px;padding:1.6rem 2rem;margin-bottom:1.4rem}
+.hero h1{font-size:1.9rem}.hero p{opacity:.85}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}.row input{flex:1;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem}
+.card{background:var(--card);border-radius:24px 24px 24px 6px;overflow:hidden;box-shadow:0 6px 24px #0e4f4a14;display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:0;padding:0;background:linear-gradient(135deg,#1c6d66,#ff9d6c);width:100%}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:.6rem;right:.6rem;background:var(--peach);color:var(--ink);border-radius:999px;padding:0 .7rem;font-size:.75rem;font-weight:700}
+.body{padding:.8rem 1rem 1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.body h3{font-size:.95rem;font-weight:500}.meta{color:var(--soft);font-size:.8rem}
+.actions{display:flex;gap:.4rem;margin-top:auto;flex-wrap:wrap}.actions button{font-size:.75rem;padding:.25rem .8rem}
+.chan{display:flex;align-items:center;gap:.8rem;background:#fff;border-radius:20px;padding:.7rem 1rem;margin-bottom:.6rem}
+.chan img{width:44px;height:44px;border-radius:50%;background:var(--mist)}.chan b{flex:1;font-weight:500}
+.note,.empty{background:var(--mist);border-radius:18px;padding:.8rem 1.1rem;margin-bottom:1rem;font-size:.88rem}
+.legal{background:#fff1e8;border:1.5px solid var(--peach);border-radius:18px;padding:.8rem 1.1rem;font-size:.85rem}
+footer{max-width:1280px;margin:auto;padding:0 clamp(1rem,4vw,3rem) 2rem}
+#auth{max-width:420px;margin:6vh auto;padding:1.5rem;display:flex;flex-direction:column;gap:.8rem}
+label.check{display:flex;gap:.6rem;align-items:flex-start}label.check input{width:auto;margin-top:.45rem}
+#msg{color:#a8401b;min-height:1.5em;font-size:.9rem}
+#player{position:fixed;inset:0;background:#071f1dee;display:grid;place-content:center;gap:.8rem;padding:1rem;z-index:9;justify-items:center}
+#frameWrap{width:min(92vw,980px);aspect-ratio:16/9}#frameWrap iframe{width:100%;height:100%;border:0;border-radius:18px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 48 48"><path d="M24 2C39 2 46 9 46 24S39 46 24 46H8a6 6 0 0 1-6-6V24C2 9 9 2 24 2z" fill="#0e4f4a"/><path d="M18 14c10 2 17 6 19 10-2 4-9 8-19 10 3-6 3-14 0-20z" fill="#ff9d6c"/><circle cx="12" cy="24" r="2.6" fill="#fbf6ee"/></symbol></svg>
+
+<section id="auth" hidden>
+  <div class="brand"><svg><use href="#logo"/></svg>شذوتيوب</div>
+  <p>قنواتك أنتِ، بدون ضجيج.</p>
+  <div id="demoNote" class="note" hidden>وضع التجربة: البيانات وهمية ومحفوظة في هذا المتصفح فقط.</div>
+  <input id="email" type="email" placeholder="الإيميل" autocomplete="email">
+  <input id="pass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+  <div class="legal"><b>تنبيه:</b> أنت وحدك تتحمل التبعات القانونية عن القنوات التي تضيفها والمقاطع التي تبحث عنها وتشاهدها. شذوتيوب أداة عرض فقط ولا يملك المحتوى ولا يراجعه.</div>
+  <label class="check"><input type="checkbox" id="agree">قرأت التنبيه وأوافق عليه</label>
+  <button id="login">دخول</button>
+  <button id="signup" class="ghost">حساب جديد</button>
+  <button id="google" class="peach">الدخول بحساب قوقل</button>
+  <div id="msg" role="alert"></div>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="brand"><svg><use href="#logo"/></svg>شذوتيوب</div>
+    <nav id="nav">
+      <button data-v="feed">الجديد</button><button data-v="search">البحث</button>
+      <button data-v="channels">قنواتي</button><button data-v="settings">الإعدادات</button>
+    </nav>
+  </header>
+  <main id="view"></main>
+  <footer><div class="legal">أنت تتحمل التبعات القانونية عن القنوات والمقاطع. الفلتر يعتمد على العنوان والوصف وتصنيف المقطع، ولا يضمن خلوّه من النساء أو الموسيقى.</div></footer>
+</div>
+
+<div id="player" hidden role="dialog" aria-modal="true" aria-label="مشغل المقطع">
+  <div id="frameWrap"></div><button id="close" class="peach">إغلاق</button>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
