@@ -3,6 +3,10 @@ const DEMO = !CFG.firebase || !CFG.youtubeKey;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEFAULT_WORDS = ['موسيقى','موسيقي','اغنية','أغاني','كليب','شيلة','عزف','music','song','remix','lyrics','مكياج','ميكب','makeup','فتاة','فتيات','بنات','نساء'];
+// كلمات ثابتة تنطبق على الجميع فوق كلمات المستخدم
+const BASE_WORDS = ['بنت','امرأة','المرأة','نساء','حريم','سيدة','سيدات','عروس','فستان','فساتين','عباية','عبايات','أزياء','موضة','ماما','زوجتي','ميك اب','مكياج','تسريحة','بشرتي','فلوق','رقص','girl','woman','women','lady','bride','fashion','beauty','skincare','vlog','dance'];
+// تصنيفات يوتيوب المستبعدة من البحث العام: أفلام، كوميديا، ترفيه، موضة وأسلوب
+const SEARCH_BLOCKED_CATS = ['1','23','24','26'];
 const blank = () => ({channels:[], words:[...DEFAULT_WORDS], hidden:[], blocked:[], accepted:false, lastVisit:0});
 let expiresAt = Infinity, user = null, data = blank(), view = 'feed', feed = null, since = 0, list = {}, db, auth;
 
@@ -11,7 +15,7 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const norm = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-const badText = t => { const n = norm(t); return data.words.some(w => w && n.includes(norm(w))); };
+const badText = t => { const n = norm(t); return [...BASE_WORDS, ...data.words].some(w => w && n.includes(norm(w))); };
 const allowed = v => v.category !== '10' && !data.hidden.includes(v.id) && !data.blocked.includes(v.channelId) && !badText(`${v.title} ${v.desc} ${v.channel}`);
 
 /* ---------- يوتيوب ---------- */
@@ -135,7 +139,7 @@ async function go(v){
   } else if (v === 'search') {
     el.innerHTML = hero('البحث','في قنواتك، أو بحث عام مع الفلتر.') + `<form class="row" id="sform"><input id="q" placeholder="وش تدور؟" required>
       <button value="mine">في قنواتي</button><button value="all" class="peach">بحث عام</button></form>
-      <div class="note">البحث العام له حد يومي مشترك بين كل المستخدمين، والفلتر ما يضمن خلو المقطع من النساء أو الموسيقى.</div><div id="results"></div>`;
+      <div class="note">البحث العام بدون صور مصغرة، وله حد يومي مشترك. الفلتر ما يضمن خلو المقطع من النساء أو الموسيقى، وإذا طلع شي اضغط «حظر القناة».</div><div id="results"></div>`;
   } else if (v === 'channels') {
     el.innerHTML = hero('قنواتي','ما يشوفها بالموقع غيرك.') + `<form class="row" id="cform"><input id="curl" dir="ltr" placeholder="https://youtube.com/@channel" required><button>إضافة</button></form><div id="cmsg" role="alert"></div>` +
       (data.channels.map(c => `<div class="chan">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : ''}<b>${esc(c.title)}</b><button class="ghost" data-del="${esc(c.id)}">حذف</button></div>`).join('') || '<div class="empty">أضف أول قناة.</div>');
@@ -156,7 +160,9 @@ async function search(q, scope){
     else if (DEMO) v = demoVideos([{id:'pub', title:'قناة عامة تجريبية'}]).filter(x => norm(x.title).includes(norm(q)));
     else {
       const j = await yt('search', {part:'id', q, type:'video', safeSearch:'strict', videoEmbeddable:'true', relevanceLanguage:'ar', maxResults:50});
-      v = await details(j.items.map(i => i.id.videoId));
+      v = (await details(j.items.map(i => i.id.videoId)))
+        .filter(x => !SEARCH_BLOCKED_CATS.includes(x.category))
+        .map(x => ({...x, thumb:''}));   // بدون صور في البحث العام
     }
     box.innerHTML = cards(v.filter(allowed));
   } catch(e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
