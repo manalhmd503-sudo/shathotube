@@ -5,9 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const DEFAULT_WORDS = ['موسيقى','موسيقي','اغنية','أغاني','كليب','شيلة','عزف','music','song','remix','lyrics','مكياج','ميكب','makeup','فتاة','فتيات','بنات','نساء'];
 // كلمات ثابتة تنطبق على الجميع فوق كلمات المستخدم
 const BASE_WORDS = ['بنت','امرأة','المرأة','نساء','حريم','سيدة','سيدات','عروس','فستان','فساتين','عباية','عبايات','أزياء','موضة','ماما','زوجتي','ميك اب','مكياج','تسريحة','بشرتي','فلوق','رقص','girl','woman','women','lady','bride','fashion','beauty','skincare','vlog','dance'];
-// تصنيفات يوتيوب المستبعدة من البحث العام: أفلام، كوميديا، ترفيه، موضة وأسلوب
-const SEARCH_BLOCKED_CATS = ['1','23','24','26'];
-const blank = () => ({channels:[], words:[...DEFAULT_WORDS], hidden:[], blocked:[], accepted:false, lastVisit:0});
+const blank = () => ({channels:[], words:[...DEFAULT_WORDS], hidden:[], blocked:[], noimg:[], accepted:false, lastVisit:0});
 let expiresAt = Infinity, user = null, data = blank(), view = 'feed', feed = null, since = 0, list = {}, db, auth;
 
 const store = {
@@ -15,8 +13,9 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 const norm = s => String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-const badText = t => { const n = norm(t); return [...BASE_WORDS, ...data.words].some(w => w && n.includes(norm(w))); };
-const allowed = v => v.category !== '10' && !data.hidden.includes(v.id) && !data.blocked.includes(v.channelId) && !badText(`${v.title} ${v.desc} ${v.channel}`);
+const has = (t, words) => { const n = norm(t); return words.some(w => w && n.includes(norm(w))); };
+const badText = t => has(t, data.words);
+const allowed = v => v.category !== '10' && !data.hidden.includes(v.id) && !data.blocked.includes(v.channelId) && !has(`${v.title} ${v.channel}`, BASE_WORDS) && !badText(`${v.title} ${v.desc} ${v.channel}`);
 
 /* ---------- يوتيوب ---------- */
 async function yt(path, params){
@@ -107,10 +106,10 @@ function cards(videos){
   if (!videos.length) return '<div class="empty">ما فيه مقاطع تنعرض.</div>';
   videos.forEach(v => list[v.id] = v);
   return '<div class="grid">' + videos.map(v => `<article class="card">
-    <button class="thumb" data-play="${esc(v.id)}" aria-label="تشغيل ${esc(v.title)}">${v.thumb ? `<img loading="lazy" src="${esc(v.thumb)}" alt="">` : ''}
+    <button class="thumb" data-play="${esc(v.id)}" aria-label="تشغيل ${esc(v.title)}">${v.thumb && !data.noimg.includes(v.channelId) ? `<img loading="lazy" src="${esc(v.thumb)}" alt="">` : ''}
     ${since && Date.parse(v.date) > since ? '<span class="badge">جديد</span>' : ''}</button>
     <div class="body"><h3>${esc(v.title)}</h3><div class="meta">${esc(v.channel)} · ${new Date(v.date).toLocaleDateString('ar-SA-u-ca-gregory')}</div>
-    <div class="actions"><button class="ghost" data-hide="${esc(v.id)}">إخفاء المقطع</button><button class="ghost" data-block="${esc(v.channelId)}">حظر القناة</button></div></div></article>`).join('') + '</div>';
+    <div class="actions"><button class="ghost" data-hide="${esc(v.id)}">إخفاء المقطع</button><button class="ghost" data-block="${esc(v.channelId)}">حظر القناة</button><button class="ghost" data-noimg="${esc(v.channelId)}">${data.noimg.includes(v.channelId) ? 'رجّع الصور' : 'شيل صور القناة'}</button></div></div></article>`).join('') + '</div>';
 }
 const hero = (h,p) => `<div class="hero"><h1>${h}</h1><p>${p}</p></div>`;
 async function loadFeed(){
@@ -139,10 +138,10 @@ async function go(v){
   } else if (v === 'search') {
     el.innerHTML = hero('البحث','في قنواتك، أو بحث عام مع الفلتر.') + `<form class="row" id="sform"><input id="q" placeholder="وش تدور؟" required>
       <button value="mine">في قنواتي</button><button value="all" class="peach">بحث عام</button></form>
-      <div class="note">البحث العام بدون صور مصغرة، وله حد يومي مشترك. الفلتر ما يضمن خلو المقطع من النساء أو الموسيقى، وإذا طلع شي اضغط «حظر القناة».</div><div id="results"></div>`;
+      <div class="note">البحث العام له حد يومي مشترك. الفلتر ما يضمن خلو المقطع من النساء أو الموسيقى، وإذا طلعت صورة ما تبيها اضغط «شيل صور القناة».</div><div id="results"></div>`;
   } else if (v === 'channels') {
     el.innerHTML = hero('قنواتي','ما يشوفها بالموقع غيرك.') + `<form class="row" id="cform"><input id="curl" dir="ltr" placeholder="https://youtube.com/@channel" required><button>إضافة</button></form><div id="cmsg" role="alert"></div>` +
-      (data.channels.map(c => `<div class="chan">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : ''}<b>${esc(c.title)}</b><button class="ghost" data-del="${esc(c.id)}">حذف</button></div>`).join('') || '<div class="empty">أضف أول قناة.</div>');
+      (data.channels.map(c => `<div class="chan">${c.thumb && !data.noimg.includes(c.id) ? `<img src="${esc(c.thumb)}" alt="">` : ''}<b>${esc(c.title)}</b><button class="ghost" data-noimg="${esc(c.id)}">${data.noimg.includes(c.id) ? 'رجّع الصور' : 'شيل الصور'}</button><button class="ghost" data-del="${esc(c.id)}">حذف</button></div>`).join('') || '<div class="empty">أضف أول قناة.</div>');
   } else {
     el.innerHTML = hero('الإعدادات','تحكم بالفلتر.') + `<h2>الكلمات المحظورة</h2><p class="meta">كل كلمة مفصولة بفاصلة. أي مقطع فيه واحدة منها ما يطلع.</p>
       <textarea id="words" rows="4">${esc(data.words.join('، '))}</textarea><div class="row"><button id="saveWords">حفظ</button>
@@ -160,9 +159,7 @@ async function search(q, scope){
     else if (DEMO) v = demoVideos([{id:'pub', title:'قناة عامة تجريبية'}]).filter(x => norm(x.title).includes(norm(q)));
     else {
       const j = await yt('search', {part:'id', q, type:'video', safeSearch:'strict', videoEmbeddable:'true', relevanceLanguage:'ar', maxResults:50});
-      v = (await details(j.items.map(i => i.id.videoId)))
-        .filter(x => !SEARCH_BLOCKED_CATS.includes(x.category))
-        .map(x => ({...x, thumb:''}));   // بدون صور في البحث العام
+      v = await details(j.items.map(i => i.id.videoId));
     }
     box.innerHTML = cards(v.filter(allowed));
   } catch(e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -191,6 +188,19 @@ document.addEventListener('click', async e => {
   if (d.play) return play(d.play);
   if (d.hide) { data.hidden.push(d.hide); b.closest('.card').remove(); return save(); }
   if (d.block) { data.blocked.push(d.block); document.querySelectorAll(`[data-block="${CSS.escape(d.block)}"]`).forEach(x => x.closest('.card').remove()); return save(); }
+  if (d.noimg) {
+    const off = !data.noimg.includes(d.noimg);
+    data.noimg = off ? [...data.noimg, d.noimg] : data.noimg.filter(x => x !== d.noimg);
+    if (view === 'channels') { await save(); return go('channels'); }
+    // نبدّل الصور في مكانها عشان ما تضيع نتائج البحث
+    document.querySelectorAll(`[data-noimg="${CSS.escape(d.noimg)}"]`).forEach(x => {
+      x.textContent = off ? 'رجّع الصور' : 'شيل صور القناة';
+      const t = x.closest('.card').querySelector('.thumb'), v = list[t.dataset.play];
+      t.querySelector('img')?.remove();
+      if (!off && v.thumb) { const img = document.createElement('img'); img.src = v.thumb; img.alt = ''; t.prepend(img); }
+    });
+    return save();
+  }
   if (d.del) { data.channels = data.channels.filter(c => c.id !== d.del); feed = null; await save(); return go('channels'); }
   if (b.id === 'saveWords') { data.words = $('#words').value.split(/[,،\n]/).map(s => s.trim()).filter(Boolean); await save(); b.textContent = 'تم الحفظ'; }
   if (b.id === 'unhide') { data.hidden = []; await save(); go('settings'); }
