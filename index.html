@@ -57,7 +57,7 @@ label.check{display:flex;gap:.6rem;align-items:flex-start}label.check input{widt
   <div class="brand"><svg><use href="#logo"/></svg>شذوتيوب</div>
   <p>قنواتك أنتِ، بدون ضجيج.</p>
   <div id="demoNote" class="note" hidden>وضع التجربة: البيانات وهمية ومحفوظة في هذا المتصفح فقط.</div>
-  <input id="email" type="email" placeholder="الإيميل" autocomplete="email">
+  <input id="email" type="text" placeholder="اسم المستخدم أو الإيميل" autocomplete="username" autocapitalize="none" dir="auto">
   <input id="pass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
   <div class="legal"><b>تنبيه:</b> أنت وحدك تتحمل التبعات القانونية عن القنوات التي تضيفها والمقاطع التي تبحث عنها وتشاهدها. شذوتيوب أداة عرض فقط ولا يملك المحتوى ولا يراجعه.</div>
   <label class="check"><input type="checkbox" id="agree">أوافق على التنبيه وسياسة الخصوصية وشروط خدمة يوتيوب</label>
@@ -84,6 +84,11 @@ label.check{display:flex;gap:.6rem;align-items:flex-start}label.check input{widt
 </div>
 
 <script src="config.js"></script>
+<dialog id="expired" style="margin:auto;border:0;border-radius:24px;padding:1.6rem;max-width:min(22rem,90vw);text-align:center;font:inherit;color:#15302d;background:#fbf6ee">
+  <h2 style="color:#a8401b">انتهى اشتراكك</h2>
+  <p style="margin:.6rem 0 1rem">ما تقدر تدخل لين يتجدد الاشتراك. تواصل مع صاحبة الموقع.</p>
+  <button type="button" onclick="this.closest('dialog').close()" style="font:inherit;border:0;border-radius:999px;padding:.5rem 1.6rem;background:#0e4f4a;color:#fff;cursor:pointer">حسناً</button>
+</dialog>
 <script src="app.js"></script>
 </body>
 </html>

@@ -80,20 +80,22 @@ async function enter(u){
   data.accepted = true; since = data.lastVisit; data.lastVisit = Date.now(); await save();
   $('#auth').hidden = true; $('#app').hidden = false; feed = null; go('feed');
 }
-function expired(){ $('#msg').textContent = 'اشتراكك منتهي أو غير مفعّل. تواصلي مع صاحبة الموقع.'; return leave(); }
+function expired(){ $('#expired').showModal(); return leave(); }
 function leave(){
   if (!DEMO) return auth.signOut();
   store.set('sh_session', null); showAuth();
 }
 function showAuth(){ user = null; data = blank(); feed = null; $('#view').innerHTML=''; $('#app').hidden = true; $('#auth').hidden = false; closePlayer(); }
 async function signIn(){
-  const email = $('#email').value.trim(), pass = $('#pass').value;
+  const name = $('#email').value.trim(), pass = $('#pass').value;
+  // اسم المستخدم بدون @ يتحول لمعرّف داخلي
+  const email = name && !name.includes('@') ? name.toLowerCase() + '@user.shathotube.web.app' : name;
   $('#msg').textContent = '';
   if (!$('#agree').checked) return $('#msg').textContent = 'وافقي على التنبيه أول.';
   if (!email || pass.length < 6) return $('#msg').textContent = 'اكتبي الإيميل وكلمة مرور من ٦ خانات على الأقل.';
   if (DEMO) { const uid = email.toLowerCase(); store.set('sh_session', uid); return enter({uid}); }
   try { await auth.signInWithEmailAndPassword(email, pass); }
-  catch { $('#msg').textContent = 'ما تم الدخول. تأكدي من الإيميل وكلمة المرور.'; }
+  catch { $('#msg').textContent = 'ما تم الدخول. تأكدي من اسم المستخدم وكلمة المرور.'; }
 }
 
 /* ---------- العرض ---------- */

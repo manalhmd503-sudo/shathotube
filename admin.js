@@ -46,16 +46,18 @@ $('#login').onsubmit = async e => {
 };
 $('#create').onsubmit = async e => {
   e.preventDefault(); say('');
-  const email = $('#nemail').value.trim(), plan = $('#plan').value;
+  const name = $('#nemail').value.trim().toLowerCase(), plan = $('#plan').value;
+  if (!name.includes('@') && !/^[a-z0-9._-]{3,30}$/.test(name)) return say('اسم المستخدم: ٣ خانات أو أكثر، حروف إنجليزية وأرقام بدون مسافات.');
+  const email = name.includes('@') ? name : name + '@user.shathotube.web.app';
   try {
     await maker.setPersistence(firebase.auth.Auth.Persistence.NONE);
     const {user} = await maker.createUserWithEmailAndPassword(email, $('#npass').value);
     const now = new Date();
-    await db.collection('subs').doc(user.uid).set({email, plan, start: now, expires: addTo(now, plan)});
+    await db.collection('subs').doc(user.uid).set({email: name, plan, start: now, expires: addTo(now, plan)});
     await maker.signOut();
     $('#create').reset(); say('تمت الإضافة والتفعيل.'); refresh();
   } catch (err) {
-    say({'auth/email-already-in-use':'الإيميل مسجل من قبل. جدديه من قائمة المشتركين.',
+    say({'auth/email-already-in-use':'الاسم مسجل من قبل. جدديه من قائمة المشتركين.',
          'auth/admin-restricted-operation':'إنشاء الحسابات مقفل من Firebase.'}[err.code] || 'ما تمت الإضافة.');
   }
 };
