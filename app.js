@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEFAULT_WORDS = ['موسيقى','موسيقي','اغنية','أغاني','كليب','شيلة','عزف','music','song','remix','lyrics','مكياج','ميكب','makeup','فتاة','فتيات','بنات','نساء'];
 const blank = () => ({channels:[], words:[...DEFAULT_WORDS], hidden:[], blocked:[], accepted:false, lastVisit:0});
-let user = null, data = blank(), view = 'feed', feed = null, since = 0, list = {}, db, auth;
+let expiresAt = Infinity, user = null, data = blank(), view = 'feed', feed = null, since = 0, list = {}, db, auth;
 
 const store = {
   get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -64,7 +64,15 @@ async function save(){
   else await db.collection('users').doc(user.uid).set(data);
 }
 async function enter(u){
-  user = u;
+  user = u; expiresAt = Infinity;
+  if (!DEMO) {
+    // المشرفة تدخل دائماً، وغيرها لازم اشتراك ساري
+    if (!(await db.collection('admins').doc(u.uid).get()).exists) {
+      const s = (await db.collection('subs').doc(u.uid).get()).data();
+      expiresAt = s ? s.expires.toMillis() : 0;
+      if (expiresAt <= Date.now()) return expired();
+    }
+  }
   const saved = DEMO ? store.get('sh_u_'+u.uid) : (await db.collection('users').doc(u.uid).get()).data();
   data = {...blank(), ...saved};
   // الموافقة إلزامية قبل الاستخدام، حتى مع دخول قوقل
@@ -72,6 +80,7 @@ async function enter(u){
   data.accepted = true; since = data.lastVisit; data.lastVisit = Date.now(); await save();
   $('#auth').hidden = true; $('#app').hidden = false; feed = null; go('feed');
 }
+function expired(){ $('#msg').textContent = 'اشتراكك منتهي أو غير مفعّل. تواصلي مع صاحبة الموقع.'; return leave(); }
 function leave(){
   if (!DEMO) return auth.signOut();
   store.set('sh_session', null); showAuth();
@@ -112,6 +121,7 @@ async function loadFeed(){
   return feed = v.sort((a,b) => b.date.localeCompare(a.date));
 }
 async function go(v){
+  if (Date.now() >= expiresAt) return expired();
   view = v;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   const el = $('#view');
