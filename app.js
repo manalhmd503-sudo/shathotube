@@ -48,7 +48,7 @@ async function findChannel(input){
   const j = await yt('channels', {part:'snippet,contentDetails', ...(id ? {id} : {forHandle: handle})});
   const c = j.items?.[0];
   if (!c) throw new Error('ما لقيت القناة.');
-  return {id:c.id, title:c.snippet.title, thumb:c.snippet.thumbnails.default.url, uploads:c.contentDetails.relatedPlaylists.uploads};
+  return {id:c.id, title:c.snippet.title, thumb:c.snippet.thumbnails.default.url, uploads:c.contentDetails.relatedPlaylists.uploads, at:Date.now()};
 }
 
 /* ---------- بيانات تجريبية ---------- */
@@ -77,16 +77,14 @@ function leave(){
   store.set('sh_session', null); showAuth();
 }
 function showAuth(){ user = null; data = blank(); feed = null; $('#view').innerHTML=''; $('#app').hidden = true; $('#auth').hidden = false; closePlayer(); }
-async function signIn(kind){
+async function signIn(){
   const email = $('#email').value.trim(), pass = $('#pass').value;
   $('#msg').textContent = '';
-  if (kind !== 'login' && !$('#agree').checked) return $('#msg').textContent = 'وافقي على التنبيه أول.';
-  if (kind !== 'google' && (!email || pass.length < 6)) return $('#msg').textContent = 'اكتبي الإيميل وكلمة مرور من ٦ خانات على الأقل.';
-  if (DEMO) { const uid = kind === 'google' ? 'google-demo' : email.toLowerCase(); store.set('sh_session', uid); return enter({uid}); }
-  try {
-    if (kind === 'google') await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    else await auth[kind === 'login' ? 'signInWithEmailAndPassword' : 'createUserWithEmailAndPassword'](email, pass);
-  } catch { $('#msg').textContent = 'ما تم الدخول. تأكدي من البيانات وحاولي مرة ثانية.'; }
+  if (!$('#agree').checked) return $('#msg').textContent = 'وافقي على التنبيه أول.';
+  if (!email || pass.length < 6) return $('#msg').textContent = 'اكتبي الإيميل وكلمة مرور من ٦ خانات على الأقل.';
+  if (DEMO) { const uid = email.toLowerCase(); store.set('sh_session', uid); return enter({uid}); }
+  try { await auth.signInWithEmailAndPassword(email, pass); }
+  catch { $('#msg').textContent = 'ما تم الدخول. تأكدي من الإيميل وكلمة المرور.'; }
 }
 
 /* ---------- العرض ---------- */
@@ -104,7 +102,13 @@ async function loadFeed(){
   if (feed) return feed;
   let v;
   if (DEMO) v = demoVideos(data.channels);
-  else v = (await Promise.all(data.channels.map(channelVideos))).flat();
+  else {
+    let changed = false;
+    for (const [i, c] of data.channels.entries()) if (Date.now() - (c.at || 0) > 25*864e5) {
+      data.channels[i] = await findChannel(c.id); changed = true; }
+    if (changed) await save();
+    v = (await Promise.all(data.channels.map(channelVideos))).flat();
+  }
   return feed = v.sort((a,b) => b.date.localeCompare(a.date));
 }
 async function go(v){
@@ -175,7 +179,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'unblock') { data.blocked = []; await save(); go('settings'); }
   if (b.id === 'logout') leave();
   if (b.id === 'close') closePlayer();
-  if (['login','signup','google'].includes(b.id)) signIn(b.id);
+  if (b.id === 'login') signIn();
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();

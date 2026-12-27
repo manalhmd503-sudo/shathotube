@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0e4f4a">
 <title>شذوتيوب</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
@@ -59,10 +60,10 @@ label.check{display:flex;gap:.6rem;align-items:flex-start}label.check input{widt
   <input id="email" type="email" placeholder="الإيميل" autocomplete="email">
   <input id="pass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
   <div class="legal"><b>تنبيه:</b> أنت وحدك تتحمل التبعات القانونية عن القنوات التي تضيفها والمقاطع التي تبحث عنها وتشاهدها. شذوتيوب أداة عرض فقط ولا يملك المحتوى ولا يراجعه.</div>
-  <label class="check"><input type="checkbox" id="agree">قرأت التنبيه وأوافق عليه</label>
+  <label class="check"><input type="checkbox" id="agree">أوافق على التنبيه وسياسة الخصوصية وشروط خدمة يوتيوب</label>
   <button id="login">دخول</button>
-  <button id="signup" class="ghost">حساب جديد</button>
-  <button id="google" class="peach">الدخول بحساب قوقل</button>
+  <p class="meta">الموقع خاص. الحسابات تنشئها صاحبة الموقع فقط.</p>
+  <p class="meta"><a href="privacy.html">سياسة الخصوصية</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">شروط خدمة يوتيوب</a></p>
   <div id="msg" role="alert"></div>
 </section>
 
@@ -75,7 +76,7 @@ label.check{display:flex;gap:.6rem;align-items:flex-start}label.check input{widt
     </nav>
   </header>
   <main id="view"></main>
-  <footer><div class="legal">أنت تتحمل التبعات القانونية عن القنوات والمقاطع. الفلتر يعتمد على العنوان والوصف وتصنيف المقطع، ولا يضمن خلوّه من النساء أو الموسيقى.</div></footer>
+  <footer><div class="legal">أنت تتحمل التبعات القانونية عن القنوات والمقاطع. الفلتر يعتمد على العنوان والوصف وتصنيف المقطع، ولا يضمن خلوّه من النساء أو الموسيقى.<br>المقاطع من يوتيوب · <a href="privacy.html">سياسة الخصوصية</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">شروط خدمة يوتيوب</a></div></footer>
 </div>
 
 <div id="player" hidden role="dialog" aria-modal="true" aria-label="مشغل المقطع">
