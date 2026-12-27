@@ -1,5 +1,10 @@
-// إعدادات الربط. ما دامت فاضية يشتغل الموقع بوضع التجربة (بيانات وهمية محفوظة بالمتصفح).
+// إعدادات الربط (قيم الويب هذي عامة بطبيعتها، والحماية من قواعد Firestore وتقييد المفتاح).
 window.SHATHA_CONFIG = {
-  firebase: null,   // مثال: { apiKey:"...", authDomain:"...", projectId:"...", appId:"..." }
-  youtubeKey: ""    // مفتاح YouTube Data API v3 (قيّديه على رابط موقعك فقط)
+  firebase: {
+    apiKey: "AIzaSyBhSSShBh_ksvyon2wEREI8Dge1XpmFTrk",
+    authDomain: "shathotube.firebaseapp.com",
+    projectId: "shathotube",
+    appId: "1:220985934376:web:8811a2ae5bd1f83672eb1d"
+  },
+  youtubeKey: ""    // مفتاح YouTube Data API v3 (مقيّد على رابط الموقع)
 };
