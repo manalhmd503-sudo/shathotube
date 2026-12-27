@@ -19,7 +19,7 @@ async function yt(path, params){
   const q = new URLSearchParams({...params, key: CFG.youtubeKey});
   const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${q}`);
   const j = await r.json();
-  if (!r.ok) throw new Error(/quota/i.test(j.error?.errors?.[0]?.reason) ? 'خلص حد اليوم من يوتيوب، جربي بكرة.' : 'تعذر الاتصال بيوتيوب.');
+  if (!r.ok) throw new Error(/quota/i.test(j.error?.errors?.[0]?.reason) ? 'خلص حد اليوم من يوتيوب، جرب بكرة.' : 'تعذر الاتصال بيوتيوب.');
   return j;
 }
 // يجيب التصنيف والوصف الكامل عشان نستبعد تصنيف الموسيقى
@@ -43,7 +43,7 @@ async function findChannel(input){
   const s = decodeURIComponent(input.trim());
   const id = s.match(/(UC[\w-]{22})/)?.[1];
   const handle = s.match(/@([^\/?\s]+)/)?.[1];
-  if (!id && !handle) throw new Error('حطي رابط القناة أو معرّفها اللي يبدأ بـ @');
+  if (!id && !handle) throw new Error('حط رابط القناة أو معرّفها اللي يبدأ بـ @');
   if (DEMO) return {id: id || 'demo_' + handle, title: handle || 'قناة تجريبية', thumb:'', uploads:''};
   const j = await yt('channels', {part:'snippet,contentDetails', ...(id ? {id} : {forHandle: handle})});
   const c = j.items?.[0];
@@ -53,7 +53,7 @@ async function findChannel(input){
 
 /* ---------- بيانات تجريبية ---------- */
 function demoVideos(channels){
-  const t = ['كيف تنظمين وقتك في أسبوع الاختبارات','رحلة إلى أعماق البحر','وصفة خبز في البيت','أساسيات التصوير بالجوال','تجربة علمية بسيطة','موسيقى هادئة للمذاكرة'];
+  const t = ['كيف تنظم وقتك في أسبوع الاختبارات','رحلة إلى أعماق البحر','وصفة خبز في البيت','أساسيات التصوير بالجوال','تجربة علمية بسيطة','موسيقى هادئة للمذاكرة'];
   return channels.flatMap((c,i) => t.map((title,k) => ({id:`demo-${c.id}-${k}`, title, desc:'', channel:c.title, channelId:c.id,
     date:new Date(Date.now() - (k*9+i*2+1)*36e5).toISOString(), category:'27', thumb:''})));
 }
@@ -76,7 +76,7 @@ async function enter(u){
   const saved = DEMO ? store.get('sh_u_'+u.uid) : (await db.collection('users').doc(u.uid).get()).data();
   data = {...blank(), ...saved};
   // الموافقة إلزامية قبل الاستخدام، حتى مع دخول قوقل
-  if (!data.accepted && !$('#agree').checked) { $('#msg').textContent = 'وافقي على التنبيه ثم ادخلي.'; return leave(); }
+  if (!data.accepted && !$('#agree').checked) { $('#msg').textContent = 'وافق على التنبيه ثم ادخل.'; return leave(); }
   data.accepted = true; since = data.lastVisit; data.lastVisit = Date.now(); await save();
   $('#auth').hidden = true; $('#app').hidden = false; feed = null; go('feed');
 }
@@ -91,11 +91,11 @@ async function signIn(){
   // اسم المستخدم بدون @ يتحول لمعرّف داخلي
   const email = name && !name.includes('@') ? name.toLowerCase() + '@user.shathotube.web.app' : name;
   $('#msg').textContent = '';
-  if (!$('#agree').checked) return $('#msg').textContent = 'وافقي على التنبيه أول.';
-  if (!email || pass.length < 6) return $('#msg').textContent = 'اكتبي الإيميل وكلمة مرور من ٦ خانات على الأقل.';
+  if (!$('#agree').checked) return $('#msg').textContent = 'وافق على التنبيه أول.';
+  if (!email || pass.length < 6) return $('#msg').textContent = 'اكتب الإيميل وكلمة مرور من ٦ خانات على الأقل.';
   if (DEMO) { const uid = email.toLowerCase(); store.set('sh_session', uid); return enter({uid}); }
   try { await auth.signInWithEmailAndPassword(email, pass); }
-  catch { $('#msg').textContent = 'ما تم الدخول. تأكدي من اسم المستخدم وكلمة المرور.'; }
+  catch { $('#msg').textContent = 'ما تم الدخول. تأكد من اسم المستخدم وكلمة المرور.'; }
 }
 
 /* ---------- العرض ---------- */
@@ -128,19 +128,19 @@ async function go(v){
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   const el = $('#view');
   if (v === 'feed') {
-    el.innerHTML = hero('الجديد من قنواتك','الأحدث أول، وبس من القنوات اللي اخترتيها.') + '<div id="results"><div class="empty">لحظة...</div></div>';
-    if (!data.channels.length) return $('#results').innerHTML = '<div class="empty">ما أضفتي قنوات للحين. روحي لـ«قنواتي».</div>';
+    el.innerHTML = hero('الجديد من قنواتك','الأحدث أول، وبس من القنوات اللي اخترتها.') + '<div id="results"><div class="empty">لحظة...</div></div>';
+    if (!data.channels.length) return $('#results').innerHTML = '<div class="empty">ما أضفت قنوات للحين. روح لـ«قنواتي».</div>';
     try { const f = await loadFeed(); if (view === v) $('#results').innerHTML = cards(f.filter(allowed)); }
     catch(e) { if (view === v) $('#results').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   } else if (v === 'search') {
-    el.innerHTML = hero('البحث','في قنواتك، أو بحث عام مع الفلتر.') + `<form class="row" id="sform"><input id="q" placeholder="وش تدورين؟" required>
+    el.innerHTML = hero('البحث','في قنواتك، أو بحث عام مع الفلتر.') + `<form class="row" id="sform"><input id="q" placeholder="وش تدور؟" required>
       <button value="mine">في قنواتي</button><button value="all" class="peach">بحث عام</button></form>
       <div class="note">البحث العام له حد يومي مشترك بين كل المستخدمين، والفلتر ما يضمن خلو المقطع من النساء أو الموسيقى.</div><div id="results"></div>`;
   } else if (v === 'channels') {
     el.innerHTML = hero('قنواتي','ما يشوفها بالموقع غيرك.') + `<form class="row" id="cform"><input id="curl" dir="ltr" placeholder="https://youtube.com/@channel" required><button>إضافة</button></form><div id="cmsg" role="alert"></div>` +
-      (data.channels.map(c => `<div class="chan">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : ''}<b>${esc(c.title)}</b><button class="ghost" data-del="${esc(c.id)}">حذف</button></div>`).join('') || '<div class="empty">أضيفي أول قناة.</div>');
+      (data.channels.map(c => `<div class="chan">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : ''}<b>${esc(c.title)}</b><button class="ghost" data-del="${esc(c.id)}">حذف</button></div>`).join('') || '<div class="empty">أضف أول قناة.</div>');
   } else {
-    el.innerHTML = hero('الإعدادات','تحكمي بالفلتر.') + `<h2>الكلمات المحظورة</h2><p class="meta">كل كلمة مفصولة بفاصلة. أي مقطع فيه واحدة منها ما يطلع.</p>
+    el.innerHTML = hero('الإعدادات','تحكم بالفلتر.') + `<h2>الكلمات المحظورة</h2><p class="meta">كل كلمة مفصولة بفاصلة. أي مقطع فيه واحدة منها ما يطلع.</p>
       <textarea id="words" rows="4">${esc(data.words.join('، '))}</textarea><div class="row"><button id="saveWords">حفظ</button>
       <button class="ghost" id="unhide">إظهار المخفي (${data.hidden.length})</button><button class="ghost" id="unblock">فك حظر القنوات (${data.blocked.length})</button>
       <button class="peach" id="logout">تسجيل خروج</button></div>`;

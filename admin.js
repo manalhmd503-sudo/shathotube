@@ -57,7 +57,7 @@ $('#create').onsubmit = async e => {
     await maker.signOut();
     $('#create').reset(); say('تمت الإضافة والتفعيل.'); refresh();
   } catch (err) {
-    say({'auth/email-already-in-use':'الاسم مسجل من قبل. جدديه من قائمة المشتركين.',
+    say({'auth/email-already-in-use':'الاسم مسجل من قبل. جدده من قائمة المشتركين.',
          'auth/admin-restricted-operation':'إنشاء الحسابات مقفل من Firebase.'}[err.code] || 'ما تمت الإضافة.');
   }
 };
